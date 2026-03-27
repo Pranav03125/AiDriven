@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CardioSense AI — Silent Cardiac Anomaly Detection</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,400;0,500;1,400&family=Syne:wght@400;600;700;800&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<!-- ══ HEADER ═══════════════════════════════════ -->
+<header>
+  <div class="header-inner">
+    <div class="logo">
+      <span class="pulse-dot"></span>
+      <span class="logo-text">CardioSense<span class="logo-ai">AI</span></span>
+    </div>
+    <nav class="header-tags">
+      <span class="tag">MIT-BIH Trained</span>
+      <span class="tag">Random Forest</span>
+      <span class="tag">Nonlinear HRV</span>
+    </nav>
+  </div>
+</header>
+
+<!-- ══ HERO ═════════════════════════════════════ -->
+<section class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-content">
+    <p class="hero-eyebrow">AI-Driven Early Detection</p>
+    <h1 class="hero-title">Silent Cardiac<br><span class="hero-accent">Anomaly Detection</span></h1>
+    <p class="hero-sub">Upload an ECG signal to receive real-time risk stratification powered by nonlinear heart rhythm dynamics — SDNN, Sample Entropy, DFA, and Poincaré analysis.</p>
+  </div>
+  <div class="hero-ecg">
+    <svg viewBox="0 0 800 60" preserveAspectRatio="none" width="100%" height="100%">
+      <polyline class="ecg-path" fill="none" stroke="#00d4ff" stroke-width="1.5"
+        points="0,30 55,30 65,8 75,52 85,8 95,52 105,4 115,56 125,30
+                200,30 210,16 222,46 240,30 300,30 310,10 322,50 340,30
+                400,30 420,30 432,7 442,54 452,7 462,54 472,4 482,56 492,30
+                560,30 570,18 580,44 600,30 660,30 672,9 682,51 700,30 800,30"/>
+    </svg>
+  </div>
+</section>
+
+<!-- ══ MAIN ══════════════════════════════════════ -->
+<main class="main-container">
+
+  <!-- Upload -->
+  <section class="upload-section" id="uploadSection">
+    <div class="upload-card" id="dropZone">
+      <div class="upload-icon-wrap">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/>
+        </svg>
+      </div>
+      <p class="upload-title">Drop ECG File Here</p>
+      <p class="upload-sub">Supports .csv or WFDB .dat / .hea &mdash; max 50 MB</p>
+      <label class="btn-upload" for="fileInput">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+        Choose File
+      </label>
+      <input type="file" id="fileInput" accept=".csv,.dat,.hea" hidden>
+      <p class="file-name" id="fileName">No file selected</p>
+    </div>
+    <button class="btn-analyze" id="analyzeBtn" disabled>
+      <span class="btn-text">Analyze ECG</span>
+      <span class="btn-spinner" id="spinner" style="display:none">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+        </svg>
+      </span>
+    </button>
+  </section>
+
+  <!-- Results -->
+  <section class="result-section" id="resultSection" style="display:none">
+
+    <!-- Risk Banner -->
+    <div class="result-banner" id="resultBanner">
+      <div class="result-icon-circle" id="resultIconCircle"></div>
+      <div class="result-text">
+        <p class="result-label" id="resultLabel">—</p>
+        <p class="result-sub" id="resultRiskTier">—</p>
+      </div>
+      <div class="result-score-wrap">
+        <p class="result-score-num" id="resultScore">—</p>
+        <p class="result-score-lbl">Anomaly Risk</p>
+      </div>
+    </div>
+
+    <!-- Gauge + Confidence (2-col) -->
+    <div class="metrics-row">
+
+      <!-- Gauge -->
+      <div class="chart-card">
+        <p class="card-title">Risk Gauge</p>
+        <div class="gauge-wrap">
+          <canvas id="gaugeChart" width="190" height="115"></canvas>
+          <p class="gauge-label" id="gaugeLabel">—</p>
+        </div>
+        <div class="gauge-legend">
+          <div class="legend-item"><span class="legend-dot" style="background:var(--green)"></span><span>0 – 30% &nbsp; Low risk</span></div>
+          <div class="legend-item"><span class="legend-dot" style="background:var(--orange)"></span><span>30 – 60% &nbsp; Moderate</span></div>
+          <div class="legend-item"><span class="legend-dot" style="background:var(--red)"></span><span>60 – 100% &nbsp; High risk</span></div>
+        </div>
+      </div>
+
+      <!-- Confidence + Interpretation -->
+      <div class="chart-card">
+        <p class="card-title">Model Confidence</p>
+        <div class="confidence-bars">
+          <div class="conf-row">
+            <div class="conf-header">
+              <span class="conf-label">Normal Rhythm</span>
+              <span class="conf-val" id="normalProbVal" style="color:var(--green)">—</span>
+            </div>
+            <div class="conf-bar-bg"><div class="conf-bar normal" id="normalBar"></div></div>
+          </div>
+          <div class="conf-row">
+            <div class="conf-header">
+              <span class="conf-label">Anomaly Detected</span>
+              <span class="conf-val" id="anomalyProbVal" style="color:var(--red)">—</span>
+            </div>
+            <div class="conf-bar-bg"><div class="conf-bar anomaly" id="anomalyBar"></div></div>
+          </div>
+        </div>
+        <p class="card-title" style="margin-top:14px">Clinical Interpretation</p>
+        <div class="interpretation-box" id="interpretationText">—</div>
+      </div>
+
+    </div>
+
+    <!-- ECG Chart -->
+    <div class="chart-card">
+      <p class="card-title">ECG Signal Preview</p>
+      <canvas id="ecgChart" height="80"></canvas>
+    </div>
+
+    <!-- HRV Features -->
+    <div class="chart-card">
+      <p class="card-title">Extracted HRV Features</p>
+      <div class="table-scroll">
+        <table class="hrv-table">
+          <thead>
+            <tr><th>Feature</th><th>Value</th><th>Description</th></tr>
+          </thead>
+          <tbody id="hrvTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <button class="btn-reset" id="resetBtn">← Analyze Another ECG</button>
+  </section>
+
+  <!-- Error -->
+  <div class="error-box" id="errorBox" style="display:none">
+    <strong>⚠ Error: </strong><span id="errorMsg"></span>
+  </div>
+
+</main>
+
+<!-- ══ FOOTER ════════════════════════════════════ -->
+<footer>
+  <p>CardioSense AI &mdash; Minor Project &mdash; Nonlinear Heart Rhythm Dynamics</p>
+  <p class="footer-note">For academic demonstration only. Not a certified medical device.</p>
+</footer>
+
+<script src="/static/script.js"></script>
+</body>
+</html>
