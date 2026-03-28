@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CardioSense AI — Silent Cardiac Anomaly Detection (Enhanced)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,400;0,500;1,400&family=Syne:wght@400;600;700;800&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom@2.0.1/dist/chartjs-plugin-zoom.min.js"></script>
+  <link rel="stylesheet" href="/static/style_enhanced.css">
+</head>
+<body>
+
+<!-- ══ HEADER ═══════════════════════════════════ -->
+<header>
+  <div class="header-inner">
+    <div class="logo">
+      <span class="pulse-dot"></span>
+      <span class="logo-text">CardioSense<span class="logo-ai">AI</span></span>
+    </div>
+    <nav class="header-tags">
+      <span class="tag">MIT-BIH Trained</span>
+      <span class="tag">Random Forest</span>
+      <span class="tag">Nonlinear HRV</span>
+      <span class="tag tag-new">Enhanced Analysis</span>
+    </nav>
+    <!-- Dark/Light Toggle -->
+    <button class="theme-toggle" id="themeToggle" title="Toggle theme">
+      <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+      </svg>
+      <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none">
+        <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+        <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+      </svg>
+    </button>
+  </div>
+</header>
+
+<!-- ══ HERO ═════════════════════════════════════ -->
+<section class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-content">
+    <p class="hero-eyebrow">AI-Driven Early Detection — Enhanced Edition</p>
+    <h1 class="hero-title">Silent Cardiac<br><span class="hero-accent">Anomaly Detection</span></h1>
+    <p class="hero-sub">Upload an ECG signal to receive comprehensive risk stratification with window-by-window breakdown, Poincaré analysis, frequency domain insights, and interactive visualizations.</p>
+  </div>
+  <div class="hero-ecg">
+    <svg id="heroEcgSvg" viewBox="0 0 900 60" preserveAspectRatio="none" width="100%" height="100%">
+      <polyline id="ecgLine1" class="ecg-path" fill="none" stroke="var(--accent)" stroke-width="1.5"
+        points="0,30 60,30 72,8 84,52 96,8 108,52 120,4 132,56 144,30
+                220,30 232,16 244,46 262,30 330,30 342,10 354,50 372,30
+                440,30 460,30 472,7 484,54 496,7 508,54 520,4 532,56 544,30
+                620,30 632,18 644,44 662,30 730,30 742,9 754,51 772,30 900,30"/>
+    </svg>
+  </div>
+</section>
+
+<!-- ══ MAIN ══════════════════════════════════════ -->
+<main class="main-container">
+
+  <!-- Upload -->
+  <section class="upload-section" id="uploadSection">
+    <div class="upload-card" id="dropZone">
+      <div class="upload-icon-wrap">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/>
+        </svg>
+      </div>
+      <p class="upload-title">Drop ECG File Here</p>
+      <p class="upload-sub">Supports .csv or WFDB .dat / .hea — max 50 MB</p>
+      <label class="btn-upload" for="fileInput">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+        Choose File
+      </label>
+      <input type="file" id="fileInput" accept=".csv,.dat,.hea" hidden>
+      <p class="file-name" id="fileName">No file selected</p>
+    </div>
+    <button class="btn-analyze" id="analyzeBtn" disabled>
+      <span class="btn-text">Analyze ECG</span>
+      <span class="btn-spinner" id="spinner" style="display:none">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+        </svg>
+      </span>
+    </button>
+  </section>
+
+  <!-- Results -->
+  <section class="result-section" id="resultSection" style="display:none">
+
+    <!-- Risk Banner -->
+    <div class="result-banner" id="resultBanner">
+      <div class="result-icon-circle" id="resultIconCircle"></div>
+      <div class="result-text">
+        <p class="result-label" id="resultLabel">—</p>
+        <p class="result-sub" id="resultRiskTier">—</p>
+      </div>
+      <div class="result-score-wrap">
+        <p class="result-score-num" id="resultScore">—</p>
+        <p class="result-score-lbl">Anomaly Risk</p>
+      </div>
+      <!-- Export PDF button -->
+      <button class="btn-export-pdf" id="exportPdfBtn" title="Export PDF Report">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+          <line x1="12" y1="18" x2="12" y2="12"/>
+          <line x1="9" y1="15" x2="15" y2="15"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Gauge + Confidence -->
+    <div class="metrics-row">
+      <div class="chart-card">
+        <p class="card-title">Risk Gauge</p>
+        <div class="gauge-wrap">
+          <canvas id="gaugeChart" width="190" height="115"></canvas>
+          <p class="gauge-label" id="gaugeLabel">—</p>
+        </div>
+        <div class="gauge-legend">
+          <div class="legend-item"><span class="legend-dot" style="background:var(--green)"></span><span>0 – 30% &nbsp; Low risk</span></div>
+          <div class="legend-item"><span class="legend-dot" style="background:var(--orange)"></span><span>30 – 60% &nbsp; Moderate</span></div>
+          <div class="legend-item"><span class="legend-dot" style="background:var(--red)"></span><span>60 – 100% &nbsp; High risk</span></div>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <p class="card-title">Model Confidence</p>
+        <div class="confidence-bars">
+          <div class="conf-row">
+            <div class="conf-header">
+              <span class="conf-label">Normal Rhythm</span>
+              <span class="conf-val" id="normalProbVal" style="color:var(--green)">—</span>
+            </div>
+            <div class="conf-bar-bg"><div class="conf-bar normal" id="normalBar"></div></div>
+          </div>
+          <div class="conf-row">
+            <div class="conf-header">
+              <span class="conf-label">Anomaly Detected</span>
+              <span class="conf-val" id="anomalyProbVal" style="color:var(--red)">—</span>
+            </div>
+            <div class="conf-bar-bg"><div class="conf-bar anomaly" id="anomalyBar"></div></div>
+          </div>
+        </div>
+        <p class="card-title" style="margin-top:14px">Clinical Interpretation</p>
+        <div class="interpretation-box" id="interpretationText">—</div>
+      </div>
+    </div>
+
+    <!-- ══ WINDOW-BY-WINDOW BREAKDOWN ══════════════ -->
+    <div class="chart-card">
+      <div class="card-header">
+        <p class="card-title">Window-by-Window Risk Analysis (5-min segments)</p>
+        <div class="card-controls">
+          <button class="btn-icon" id="prevWindowBtn" title="Previous window">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <span class="window-indicator" id="windowIndicator">Window 1 of 1</span>
+          <button class="btn-icon" id="nextWindowBtn" title="Next window">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+        </div>
+      </div>
+      <canvas id="windowChart" height="80"></canvas>
+      <div class="window-details" id="windowDetails">
+        <div class="window-stat">
+          <span class="ws-label">Time Range:</span>
+          <span class="ws-value" id="windowTimeRange">—</span>
+        </div>
+        <div class="window-stat">
+          <span class="ws-label">Beats:</span>
+          <span class="ws-value" id="windowBeats">—</span>
+        </div>
+        <div class="window-stat">
+          <span class="ws-label">Risk:</span>
+          <span class="ws-value" id="windowRisk">—</span>
+        </div>
+        <div class="window-stat">
+          <span class="ws-label">Status:</span>
+          <span class="ws-value" id="windowStatus">—</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ SIGNAL PIPELINE SECTION ══════════════════ -->
+    <div class="pipeline-section">
+      <div class="pipeline-heading">
+        <span class="pipeline-line"></span>
+        <span class="pipeline-title">Signal Analysis Pipeline</span>
+        <span class="pipeline-line"></span>
+      </div>
+
+      <div class="pipeline-steps">
+        <!-- Step 1: Signal Info -->
+        <div class="pipe-step">
+          <div class="pipe-step-num">01</div>
+          <div class="pipe-step-body">
+            <p class="pipe-step-label">Signal Acquisition</p>
+            <div class="pipe-stats-grid">
+              <div class="pipe-stat"><span class="ps-val" id="ps-duration">—</span><span class="ps-key">Duration (s)</span></div>
+              <div class="pipe-stat"><span class="ps-val" id="ps-fs">—</span><span class="ps-key">Sample Rate (Hz)</span></div>
+              <div class="pipe-stat"><span class="ps-val" id="ps-samples">—</span><span class="ps-key">Total Samples</span></div>
+              <div class="pipe-stat"><span class="ps-val" id="ps-windows">—</span><span class="ps-key">Windows (5-min)</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pipe-connector"><svg width="2" height="28"><line x1="1" y1="0" x2="1" y2="28" stroke="var(--border-hi)" stroke-width="1.5" stroke-dasharray="4 3"/></svg></div>
+
+        <!-- Step 2: R-Peak Detection -->
+        <div class="pipe-step">
+          <div class="pipe-step-num">02</div>
+          <div class="pipe-step-body">
+            <p class="pipe-step-label">R-Peak Detection <span class="pipe-badge">NeuroKit2</span></p>
+            <div class="pipe-stats-grid">
+              <div class="pipe-stat"><span class="ps-val" id="ps-rpeaks">—</span><span class="ps-key">R-Peaks Found</span></div>
+              <div class="pipe-stat"><span class="ps-val" id="ps-bpm">—</span><span class="ps-key">Mean BPM</span></div>
+              <div class="pipe-stat"><span class="ps-val" id="ps-bpm-min">—</span><span class="ps-key">Min BPM</span></div>
+              <div class="pipe-stat"><span class="ps-val" id="ps-bpm-max">—</span><span class="ps-key">Max BPM</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pipe-connector"><svg width="2" height="28"><line x1="1" y1="0" x2="1" y2="28" stroke="var(--border-hi)" stroke-width="1.5" stroke-dasharray="4 3"/></svg></div>
+
+        <!-- Step 3: RR Intervals -->
+        <div class="pipe-step">
+          <div class="pipe-step-num">03</div>
+          <div class="pipe-step-body">
+            <p class="pipe-step-label">RR Interval Extraction</p>
+            <div class="pipe-stats-grid">
+              <div class="pipe-stat"><span class="ps-val" id="ps-rrcount">—</span><span class="ps-key">RR Intervals</span></div>
+              <div class="pipe-stat"><span class="ps-val" id="ps-rr-mean">—</span><span class="ps-key">Mean RR (ms)</span></div>
+              <div class="pipe-stat"><span class="ps-val" id="ps-rr-min">—</span><span class="ps-key">Min RR (ms)</span></div>
+              <div class="pipe-stat"><span class="ps-val" id="ps-rr-max">—</span><span class="ps-key">Max RR (ms)</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pipe-connector"><svg width="2" height="28"><line x1="1" y1="0" x2="1" y2="28" stroke="var(--border-hi)" stroke-width="1.5" stroke-dasharray="4 3"/></svg></div>
+
+        <!-- Step 4: HRV Feature Extraction -->
+        <div class="pipe-step">
+          <div class="pipe-step-num">04</div>
+          <div class="pipe-step-body">
+            <p class="pipe-step-label">HRV Feature Extraction <span class="pipe-badge">10 features</span></p>
+            <p class="pipe-step-desc">Time-domain (SDNN, RMSSD, pNN50) + Nonlinear (SampEn, ApEn, DFA α₁/α₂, SD1, SD2, SD1/SD2) features extracted per window then averaged.</p>
+          </div>
+        </div>
+
+        <div class="pipe-connector"><svg width="2" height="28"><line x1="1" y1="0" x2="1" y2="28" stroke="var(--border-hi)" stroke-width="1.5" stroke-dasharray="4 3"/></svg></div>
+
+        <!-- Step 5: Classification -->
+        <div class="pipe-step">
+          <div class="pipe-step-num">05</div>
+          <div class="pipe-step-body">
+            <p class="pipe-step-label">Random Forest Classification <span class="pipe-badge">300 trees</span></p>
+            <p class="pipe-step-desc">Trained on MIT-BIH Arrhythmia Database (records 100, 101, 106, 109, 119, 209). predict_proba() gives anomaly probability → displayed as Risk %.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ ECG VISUALIZATION ═══════════════════════ -->
+    <div class="chart-card">
+      <div class="card-header">
+        <p class="card-title">ECG Signal Preview (Zoom & Pan enabled)</p>
+        <div class="card-controls">
+          <button class="btn-icon" id="playEcgBtn" title="Play ECG animation">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          </button>
+          <button class="btn-icon" id="resetZoomBtn" title="Reset zoom">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+          </button>
+        </div>
+      </div>
+      <canvas id="ecgChart" height="90"></canvas>
+    </div>
+
+    <!-- ══ RR TACHOGRAM ════════════════════════════ -->
+    <div class="chart-card">
+      <p class="card-title">RR Interval Tachogram (Beat-by-Beat Timeline)</p>
+      <canvas id="rrTachogramChart" height="80"></canvas>
+    </div>
+
+    <!-- ══ ADVANCED VISUALIZATIONS ════════════════ -->
+    <div class="advanced-viz-row">
+      <!-- Poincaré Plot -->
+      <div class="chart-card">
+        <p class="card-title">Poincaré Plot (SD1/SD2 Analysis)</p>
+        <canvas id="poincareChart" width="400" height="400"></canvas>
+        <div class="poincare-stats" id="poincareStats">
+          <div class="ps-item"><span>SD1:</span><span id="sd1Val">—</span></div>
+          <div class="ps-item"><span>SD2:</span><span id="sd2Val">—</span></div>
+          <div class="ps-item"><span>SD1/SD2:</span><span id="sd1sd2Val">—</span></div>
+        </div>
+      </div>
+
+      <!-- Frequency Domain -->
+      <div class="chart-card">
+        <p class="card-title">Frequency Domain (LF/HF Power)</p>
+        <canvas id="frequencyChart" height="280"></canvas>
+        <div class="freq-stats" id="freqStats">
+          <div class="freq-item"><span>LF Power:</span><span id="lfVal">—</span></div>
+          <div class="freq-item"><span>HF Power:</span><span id="hfVal">—</span></div>
+          <div class="freq-item"><span>LF/HF Ratio:</span><span id="lfhfVal">—</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ HRV FEATURE RADAR CHART ═══════════════ -->
+    <div class="chart-card">
+      <p class="card-title">HRV Feature Distribution (Radar Chart)</p>
+      <div class="radar-container">
+        <canvas id="radarChart" width="500" height="380"></canvas>
+      </div>
+    </div>
+
+    <!-- ══ HRV TABLE ══════════════════════════════ -->
+    <div class="chart-card">
+      <p class="card-title">Extracted HRV Features (Detailed)</p>
+      <div class="table-scroll">
+        <table class="hrv-table">
+          <thead>
+            <tr><th>Feature</th><th>Value</th><th>Description</th></tr>
+          </thead>
+          <tbody id="hrvTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ══ RISK HISTORY ═══════════════════════════ -->
+    <div class="chart-card">
+      <div class="card-header">
+        <p class="card-title">Analysis History (Compare Multiple Uploads)</p>
+        <button class="btn-icon" id="clearHistoryBtn" title="Clear history">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+          </svg>
+        </button>
+      </div>
+      <canvas id="historyChart" height="100"></canvas>
+    </div>
+
+    <button class="btn-reset" id="resetBtn">← Analyze Another ECG</button>
+  </section>
+
+  <!-- Error -->
+  <div class="error-box" id="errorBox" style="display:none">
+    <strong>⚠ Error: </strong><span id="errorMsg"></span>
+  </div>
+
+</main>
+
+<!-- ══ FOOTER ════════════════════════════════════ -->
+<footer>
+  <p>CardioSense AI Enhanced &mdash; Minor Project &mdash; Nonlinear Heart Rhythm Dynamics</p>
+  <p class="footer-note">For academic demonstration only. Not a certified medical device.</p>
+</footer>
+
+<script src="/static/script_enhanced.js"></script>
+</body>
+</html>
