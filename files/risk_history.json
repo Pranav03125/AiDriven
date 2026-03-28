@@ -1,0 +1,50 @@
+[
+  {
+    "timestamp": "2026-03-27T19:30:55.232890",
+    "filename": "ecg_101.csv",
+    "prediction": "Normal Rhythm",
+    "risk_score": 0.09,
+    "risk_tier": "Low Risk",
+    "mean_bpm": 62.3
+  },
+  {
+    "timestamp": "2026-03-27T19:37:58.546614",
+    "filename": "ecg_100.csv",
+    "prediction": "Normal Rhythm",
+    "risk_score": 0.0533,
+    "risk_tier": "Low Risk",
+    "mean_bpm": 75.7
+  },
+  {
+    "timestamp": "2026-03-27T19:59:13.868363",
+    "filename": "ecg_100.csv",
+    "prediction": "Normal Rhythm",
+    "risk_score": 0.0533,
+    "risk_tier": "Low Risk",
+    "mean_bpm": 75.7
+  },
+  {
+    "timestamp": "2026-03-28T01:43:27.790430",
+    "filename": "ecg_106.csv",
+    "prediction": "Anomaly Detected",
+    "risk_score": 0.9933,
+    "risk_tier": "High Risk",
+    "mean_bpm": 75.0
+  },
+  {
+    "timestamp": "2026-03-28T09:53:51.619423",
+    "filename": "ecg_101.csv",
+    "prediction": "Normal Rhythm",
+    "risk_score": 0.09,
+    "risk_tier": "Low Risk",
+    "mean_bpm": 62.3
+  },
+  {
+    "timestamp": "2026-03-28T10:46:10.659259",
+    "filename": "ecg_101.csv",
+    "prediction": "Normal Rhythm",
+    "risk_score": 0.09,
+    "risk_tier": "Low Risk",
+    "mean_bpm": 62.3
+  }
+]
